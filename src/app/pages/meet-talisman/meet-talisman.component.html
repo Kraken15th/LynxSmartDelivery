@@ -1,0 +1,171 @@
+--------------
+<!-- Meet Our Lynx Talisman - AI Brain Showcase Page -->
+<div class="talisman-page" [@fadeIn]>
+    <!-- Background with animated grid pattern -->
+    <div class="background-layer">
+        <div class="grid-pattern"></div>
+        <div class="glow-orb glow-orb-1"></div>
+        <div class="glow-orb glow-orb-2"></div>
+        <div class="glow-orb glow-orb-3"></div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="page-header" [@headingFade]>
+        <div class="header-badge">
+            <i class="bi bi-cpu-fill"></i>
+            <span>Lynx Talisman AI</span>
+        </div>
+        <h1 class="main-title">
+            تعرف على <span class="gradient-text">Talisman</span>
+        </h1>
+        <p class="subtitle">
+            محرك الذكاء الاصطناعي الذي يدير عمليات التوصيل بكفاءة فائقة
+        </p>
+    </header>
+
+    <!-- Main Hub & Spoke Layout - Desktop -->
+    <section class="hub-spoke-container" *ngIf="!isMobile">
+        <!-- SVG Lines Layer -->
+        <svg class="circuit-lines" viewBox="-400 -400 800 800" preserveAspectRatio="xMidYMid slice">
+
+            <g class="line-group" *ngFor="let node of dataNodes">
+                <path [attr.d]="getLinePath(node)" class="circuit-path" [class.input-line]="node.type === 'input'"
+                    [class.output-line]="node.type === 'output'"
+                    [@drawLine]="{ value: '', params: { delay: node.delay } }" />
+
+                <path [attr.id]="'anim-path-' + node.id" [attr.d]="getLinePath(node)" fill="none" stroke="none" />
+
+                <circle r="4" class="data-particle" [class.input-particle]="node.type === 'input'"
+                    [class.output-particle]="node.type === 'output'">
+                    <animateMotion dur="3s" repeatCount="indefinite"
+                        [attr.keyPoints]="node.type === 'input' ? '1;0' : '0;1'" keyTimes="0;1" calcMode="linear">
+                        <mpath [attr.href]="'#anim-path-' + node.id" />
+                    </animateMotion>
+                </circle>
+            </g>
+
+            <circle cx="0" cy="0" r="90" class="center-glow-ring" />
+            <circle cx="0" cy="0" r="75" class="center-glow-ring inner" />
+        </svg>
+
+        <!-- Central Logo (The Brain) -->
+        <div class="central-brain" [@pulse]="pulseState">
+            <div class="brain-glow"></div>
+            <div class="brain-ring ring-1"></div>
+            <div class="brain-ring ring-2"></div>
+            <div class="brain-ring ring-3"></div>
+            <img src="assets/Images/lynx-logo.png" alt="Lynx Talisman AI" class="lynx-logo" />
+        </div>
+
+        <!-- Orbiting Data Nodes -->
+        <div *ngFor="let node of dataNodes" class="data-node" [class.input-node]="node.type === 'input'"
+            [class.output-node]="node.type === 'output'" [class.hovered]="hoveredNode === node.id"
+            [style.--node-x]="getNodePosition(node).x + 'px'" [style.--node-y]="getNodePosition(node).y + 'px'"
+            [@nodeAppear]="{ value: '', params: { delay: node.delay } }"
+            [@nodeHover]="hoveredNode === node.id ? 'hovered' : 'normal'" (mouseenter)="onNodeHover(node.id)"
+            (mouseleave)="onNodeLeave()">
+            <div class="node-icon-wrapper">
+                <i [class]="'bi ' + node.icon"></i>
+            </div>
+            <div class="node-label">{{ node.label }}</div>
+
+            <!-- Expanded details on hover -->
+            <div class="node-details" *ngIf="hoveredNode === node.id">
+                <span class="detail-label">{{ node.labelEn }}</span>
+                <p class="detail-description">{{ node.description }}</p>
+            </div>
+        </div>
+
+        <!-- Node Type Labels -->
+        <div class="type-label input-label">
+            <i class="bi bi-cloud-download"></i>
+            <span>جمع البيانات</span>
+        </div>
+        <div class="type-label output-label">
+            <i class="bi bi-cloud-upload"></i>
+            <span>إجراءات الذكاء</span>
+        </div>
+    </section>
+
+    <!-- Mobile Grid Layout -->
+    <section class="mobile-grid-container" *ngIf="isMobile">
+        <!-- Central Logo -->
+        <div class="mobile-brain" [@pulse]="pulseState">
+            <div class="brain-glow"></div>
+            <img src="assets/Images/lynx-logo.png" alt="Lynx Talisman AI" class="lynx-logo" />
+        </div>
+
+        <!-- Input Nodes Section -->
+        <div class="mobile-section">
+            <h3 class="section-title input-section">
+                <i class="bi bi-cloud-download"></i>
+                جمع البيانات
+            </h3>
+            <div class="mobile-nodes-grid">
+                <div *ngFor="let node of dataNodes.slice(0, 3)" class="mobile-node input-node"
+                    [@nodeAppear]="{ value: '', params: { delay: node.delay } }"
+                    (click)="hoveredNode = hoveredNode === node.id ? null : node.id">
+                    <div class="node-icon-wrapper">
+                        <i [class]="'bi ' + node.icon"></i>
+                    </div>
+                    <div class="node-content">
+                        <div class="node-label">{{ node.label }}</div>
+                        <div class="node-sublabel">{{ node.labelEn }}</div>
+                    </div>
+                    <div class="node-expand-details" *ngIf="hoveredNode === node.id">
+                        <p>{{ node.description }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Output Nodes Section -->
+        <div class="mobile-section">
+            <h3 class="section-title output-section">
+                <i class="bi bi-cloud-upload"></i>
+                إجراءات الذكاء
+            </h3>
+            <div class="mobile-nodes-grid">
+                <div *ngFor="let node of dataNodes.slice(3)" class="mobile-node output-node"
+                    [@nodeAppear]="{ value: '', params: { delay: node.delay } }"
+                    (click)="hoveredNode = hoveredNode === node.id ? null : node.id">
+                    <div class="node-icon-wrapper">
+                        <i [class]="'bi ' + node.icon"></i>
+                    </div>
+                    <div class="node-content">
+                        <div class="node-label">{{ node.label }}</div>
+                        <div class="node-sublabel">{{ node.labelEn }}</div>
+                    </div>
+                    <div class="node-expand-details" *ngIf="hoveredNode === node.id">
+                        <p>{{ node.description }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Glassmorphism Footer with Value Proposition -->
+    <footer class="value-proposition-footer" [@slideUp]>
+        <div class="glass-container">
+            <div class="footer-icon">
+                <i class="bi bi-trophy-fill"></i>
+            </div>
+            <p class="value-text">
+                يوجه الطلب للكابتن <span class="highlight">الأنسب والأكثر كفاءة</span>
+                لضمان <span class="highlight gold">Business Edge</span> في سرعة التوصيل
+            </p>
+            <div class="footer-cta">
+                <a routerLink="/register" class="cta-button">
+                    <span>ابدأ الآن</span>
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Home Link -->
+    <a routerLink="/home" class="back-link">
+        <i class="bi bi-arrow-right"></i>
+        <span>العودة للرئيسية</span>
+    </a>
+</div>

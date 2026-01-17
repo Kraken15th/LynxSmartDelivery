@@ -1,0 +1,926 @@
+/* ========================================
+   Meet Our Lynx Talisman - AI Brain Page
+   Cybernetic Design System
+   ======================================== */
+
+/* Color Variables */
+:host {
+    --navy-dark: #0d1b2a;
+    --navy-mid: #1b263b;
+    --navy-light: #192A45;
+    --cyber-green: #00ff88;
+    --cyber-green-dim: #00cc6a;
+    --cyber-green-glow: rgba(0, 255, 136, 0.4);
+    --teal: #1E5A5C;
+    --gold: #FFD700;
+    --white: #ffffff;
+    --glass-bg: rgba(255, 255, 255, 0.08);
+    --glass-border: rgba(255, 255, 255, 0.15);
+}
+
+/* ========================================
+   Base Page Styles
+   ======================================== */
+
+.talisman-page {
+    position: relative;
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-mid) 50%, var(--navy-light) 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 100px 20px 40px;
+    font-family: 'Cairo', 'Segoe UI', sans-serif;
+}
+
+/* ========================================
+   Background Effects
+   ======================================== */
+
+.background-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.grid-pattern {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: gridMove 20s linear infinite;
+}
+
+@keyframes gridMove {
+    0% {
+        transform: translate(0, 0);
+    }
+
+    100% {
+        transform: translate(50px, 50px);
+    }
+}
+
+.glow-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.3;
+    animation: orbFloat 8s ease-in-out infinite;
+}
+
+.glow-orb-1 {
+    width: 400px;
+    height: 400px;
+    background: var(--cyber-green);
+    top: 10%;
+    left: 10%;
+    animation-delay: 0s;
+}
+
+.glow-orb-2 {
+    width: 300px;
+    height: 300px;
+    background: var(--teal);
+    bottom: 20%;
+    right: 10%;
+    animation-delay: 2s;
+}
+
+.glow-orb-3 {
+    width: 350px;
+    height: 350px;
+    background: var(--cyber-green-dim);
+    top: 50%;
+    right: 30%;
+    animation-delay: 4s;
+}
+
+@keyframes orbFloat {
+
+    0%,
+    100% {
+        transform: translate(0, 0) scale(1);
+    }
+
+    33% {
+        transform: translate(30px, -20px) scale(1.1);
+    }
+
+    66% {
+        transform: translate(-20px, 30px) scale(0.9);
+    }
+}
+
+/* ========================================
+   Header Styles
+   ======================================== */
+
+.page-header {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 24px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 50px;
+    backdrop-filter: blur(10px);
+    margin-bottom: 24px;
+    font-size: 14px;
+    color: var(--cyber-green);
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.header-badge i {
+    font-size: 18px;
+}
+
+.main-title {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    color: var(--white);
+    margin-bottom: 16px;
+    text-shadow: 0 0 40px rgba(0, 255, 136, 0.3);
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, var(--cyber-green) 0%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.subtitle {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: rgba(255, 255, 255, 0.7);
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.8;
+}
+
+/* ========================================
+   Hub & Spoke Container (Desktop)
+   ======================================== */
+
+.hub-spoke-container {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    height: 600px;
+    min-height: 550px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    margin-bottom: 120px;
+    /* Space for hover popups */
+    overflow: visible;
+    /* Allow hover popups to extend beyond container */
+}
+
+/* ========================================
+   Circuit Lines (SVG)
+   ======================================== */
+
+/* Find .circuit-lines and REPLACE it with this: */
+.circuit-lines {
+    position: absolute;
+    /* Lock dimensions to match the viewBox exactly */
+    width: 800px;
+    height: 800px;
+    /* Center it perfectly */
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1;
+    /* Behind the nodes */
+}
+
+/* Add this to ensure lines don't disappear on Safari/Mobile */
+.circuit-path {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    /* Removed stroke-dasharray here, handled in animation */
+}
+
+.input-line {
+    stroke: var(--cyber-green);
+    filter: drop-shadow(0 0 4px var(--cyber-green-glow));
+}
+
+.output-line {
+    stroke: var(--gold);
+    filter: drop-shadow(0 0 4px rgba(255, 215, 0, 0.4));
+}
+
+.hidden-path {
+    fill: none;
+    stroke: none;
+}
+
+.data-particle {
+    opacity: 0.9;
+}
+
+.input-particle {
+    fill: var(--cyber-green);
+    filter: drop-shadow(0 0 6px var(--cyber-green));
+}
+
+.output-particle {
+    fill: var(--gold);
+    filter: drop-shadow(0 0 6px var(--gold));
+}
+
+.center-glow-ring {
+    fill: none;
+    stroke: var(--cyber-green);
+    stroke-width: 1;
+    opacity: 0.3;
+    animation: ringPulse 3s ease-in-out infinite;
+}
+
+.center-glow-ring.inner {
+    animation-delay: 0.5s;
+    stroke-width: 2;
+    opacity: 0.5;
+}
+
+@keyframes ringPulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.3;
+    }
+
+    50% {
+        transform: scale(1.1);
+        opacity: 0.6;
+    }
+}
+
+/* ========================================
+   Central Brain (Logo)
+   ======================================== */
+
+.central-brain {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 20;
+}
+
+.brain-glow {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--cyber-green-glow) 0%, transparent 70%);
+    animation: glowPulse 2s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.6;
+    }
+
+    50% {
+        transform: scale(1.3);
+        opacity: 1;
+    }
+}
+
+.brain-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid var(--cyber-green);
+    animation: ringRotate 10s linear infinite;
+}
+
+.ring-1 {
+    width: 200px;
+    height: 200px;
+    opacity: 0.4;
+    animation-direction: normal;
+}
+
+.ring-2 {
+    width: 240px;
+    height: 240px;
+    opacity: 0.25;
+    animation-direction: reverse;
+    animation-duration: 15s;
+}
+
+.ring-3 {
+    width: 280px;
+    height: 280px;
+    opacity: 0.15;
+    animation-duration: 20s;
+    border-style: dashed;
+}
+
+@keyframes ringRotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.lynx-logo {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 20px var(--cyber-green-glow));
+    z-index: 5;
+    animation: logoBreathing 3s ease-in-out infinite;
+}
+
+@keyframes logoBreathing {
+
+    0%,
+    100% {
+        filter: drop-shadow(0 0 20px var(--cyber-green-glow));
+        transform: scale(1);
+    }
+
+    50% {
+        filter: drop-shadow(0 0 40px var(--cyber-green)) drop-shadow(0 0 60px var(--cyber-green-glow));
+        transform: scale(1.05);
+    }
+}
+
+/* ========================================
+   Data Nodes (Orbiting)
+   ======================================== */
+
+.data-node {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    /* Position from center using calc with CSS variables */
+    left: calc(50% + var(--node-x, 0px));
+    top: calc(50% + var(--node-y, 0px));
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 20;
+}
+
+.data-node.hovered {
+    z-index: 100;
+    /* Bring hovered node to front */
+}
+
+.node-icon-wrapper {
+    width: 70px;
+    height: 70px;
+    border-radius: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.node-icon-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    padding: 2px;
+    background: linear-gradient(135deg, var(--cyber-green), var(--teal));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+
+.input-node .node-icon-wrapper {
+    background: linear-gradient(135deg, rgba(0, 255, 136, 0.15), rgba(0, 255, 136, 0.05));
+    color: var(--cyber-green);
+    box-shadow: 0 0 30px rgba(0, 255, 136, 0.2);
+}
+
+.output-node .node-icon-wrapper {
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 215, 0, 0.05));
+    color: var(--gold);
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+}
+
+.output-node .node-icon-wrapper::before {
+    background: linear-gradient(135deg, var(--gold), #ff9500);
+}
+
+.data-node.hovered .node-icon-wrapper {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.input-node.hovered .node-icon-wrapper {
+    box-shadow: 0 0 50px var(--cyber-green-glow);
+}
+
+.output-node.hovered .node-icon-wrapper {
+    box-shadow: 0 0 50px rgba(255, 215, 0, 0.5);
+}
+
+.node-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--white);
+    text-align: center;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    white-space: nowrap;
+}
+
+.node-details {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 16px;
+    padding: 16px 20px;
+    background: rgba(13, 27, 42, 0.95);
+    /* Darker, more opaque background */
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--cyber-green);
+    border-radius: 16px;
+    min-width: 220px;
+    max-width: 280px;
+    text-align: center;
+    animation: detailsAppear 0.3s ease-out;
+    z-index: 200;
+    /* Very high z-index to appear above everything */
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 0 20px var(--cyber-green-glow);
+}
+
+@keyframes detailsAppear {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+.detail-label {
+    display: block;
+    font-size: 12px;
+    color: var(--cyber-green);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.detail-description {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* ========================================
+   Type Labels
+   ======================================== */
+
+.type-label {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid var(--glass-border);
+}
+
+.input-label {
+    top: 30px;
+    right: 50px;
+    color: var(--cyber-green);
+}
+
+.output-label {
+    bottom: 30px;
+    left: 50px;
+    color: var(--gold);
+}
+
+/* ========================================
+   Mobile Grid Layout
+   ======================================== */
+
+.mobile-grid-container {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+}
+
+.mobile-brain {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.mobile-brain .lynx-logo {
+    width: 100px;
+    height: 100px;
+}
+
+.mobile-section {
+    width: 100%;
+}
+
+.mobile-section .section-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    padding: 12px 24px;
+    border-radius: 50px;
+}
+
+.input-section {
+    color: var(--cyber-green);
+    background: rgba(0, 255, 136, 0.1);
+    border: 1px solid rgba(0, 255, 136, 0.3);
+}
+
+.output-section {
+    color: var(--gold);
+    background: rgba(255, 215, 0, 0.1);
+    border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.mobile-nodes-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.mobile-node {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    border-radius: 20px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex-wrap: wrap;
+}
+
+.mobile-node:active {
+    transform: scale(0.98);
+}
+
+.mobile-node .node-icon-wrapper {
+    width: 56px;
+    height: 56px;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.mobile-node .node-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.mobile-node .node-label {
+    font-size: 16px;
+    text-align: right;
+}
+
+.mobile-node .node-sublabel {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.node-expand-details {
+    width: 100%;
+    padding-top: 16px;
+    margin-top: 16px;
+    border-top: 1px solid var(--glass-border);
+    animation: expandDetails 0.3s ease-out;
+}
+
+.node-expand-details p {
+    margin: 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.75);
+    line-height: 1.7;
+    text-align: center;
+}
+
+@keyframes expandDetails {
+    from {
+        opacity: 0;
+        max-height: 0;
+    }
+
+    to {
+        opacity: 1;
+        max-height: 100px;
+    }
+}
+
+/* ========================================
+   Footer (Value Proposition)
+   ======================================== */
+
+.value-proposition-footer {
+    position: relative;
+    z-index: 5;
+    /* Lower than nodes so popups appear above */
+    width: 100%;
+    max-width: 900px;
+    margin-top: 80px;
+    padding-top: 40px;
+}
+
+.glass-container {
+    position: relative;
+    padding: 32px 40px;
+    background: linear-gradient(135deg,
+            rgba(255, 255, 255, 0.1) 0%,
+            rgba(255, 255, 255, 0.05) 100%);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 24px;
+    text-align: center;
+    overflow: hidden;
+}
+
+.glass-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg,
+            transparent,
+            var(--cyber-green),
+            transparent);
+}
+
+.footer-icon {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 20px;
+    background: linear-gradient(135deg, var(--cyber-green), var(--teal));
+    border-radius: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    color: var(--white);
+    box-shadow: 0 10px 40px rgba(0, 255, 136, 0.3);
+}
+
+.value-text {
+    font-size: clamp(1rem, 2.5vw, 1.35rem);
+    color: var(--white);
+    line-height: 2;
+    margin: 0 0 24px;
+}
+
+.highlight {
+    color: var(--cyber-green);
+    font-weight: 700;
+}
+
+.highlight.gold {
+    color: var(--gold);
+    font-weight: 900;
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+}
+
+.footer-cta {
+    margin-top: 16px;
+}
+
+.cta-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 32px;
+    background: linear-gradient(135deg, var(--cyber-green), var(--cyber-green-dim));
+    color: var(--navy-dark);
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 50px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(0, 255, 136, 0.3);
+}
+
+.cta-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(0, 255, 136, 0.4);
+}
+
+.cta-button i {
+    transition: transform 0.3s ease;
+}
+
+.cta-button:hover i {
+    transform: translateX(-5px);
+}
+
+/* ========================================
+   Back Link
+   ======================================== */
+
+.back-link {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: 50px;
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    z-index: 100;
+}
+
+.back-link:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateX(-5px);
+}
+
+/* ========================================
+   Responsive Adjustments
+   ======================================== */
+
+@media (max-width: 1024px) {
+    .hub-spoke-container {
+        height: 600px;
+    }
+
+    .data-node {
+        left: calc(50% + calc(var(--node-x, 0px) * 0.75));
+        top: calc(50% + calc(var(--node-y, 0px) * 0.75));
+    }
+
+    .node-icon-wrapper {
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+    }
+
+    .brain-ring.ring-1 {
+        width: 180px;
+        height: 180px;
+    }
+
+    .brain-ring.ring-2 {
+        width: 210px;
+        height: 210px;
+    }
+
+    .brain-ring.ring-3 {
+        width: 240px;
+        height: 240px;
+    }
+}
+
+@media (max-width: 768px) {
+    .talisman-page {
+        padding: 80px 16px 100px;
+    }
+
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .header-badge {
+        padding: 8px 16px;
+        font-size: 12px;
+    }
+
+    .glass-container {
+        padding: 24px 20px;
+    }
+
+    .value-proposition-footer {
+        margin-top: 40px;
+    }
+
+    .back-link {
+        bottom: 20px;
+        right: 20px;
+        padding: 10px 20px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 480px) {
+    .mobile-node {
+        padding: 16px;
+    }
+
+    .mobile-node .node-icon-wrapper {
+        width: 48px;
+        height: 48px;
+        font-size: 20px;
+    }
+
+    .mobile-node .node-label {
+        font-size: 14px;
+    }
+}
+
+/* ========================================
+   Performance Optimizations
+   ======================================== */
+
+/* Use GPU acceleration for smoother animations */
+.brain-glow,
+.brain-ring,
+.lynx-logo,
+.data-node,
+.node-icon-wrapper,
+.glow-orb {
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+
+    .brain-glow,
+    .brain-ring,
+    .lynx-logo,
+    .glow-orb,
+    .grid-pattern,
+    .data-particle {
+        animation: none !important;
+    }
+
+    .circuit-path {
+        stroke-dasharray: none;
+        stroke-dashoffset: 0;
+    }
+}

@@ -1,0 +1,297 @@
+<app-lynx-talisman></app-lynx-talisman>
+
+<div class="min-h-screen bg-[#f8fafc] pb-12">
+
+  <!-- Top Navigation -->
+  <div
+    class="flex items-center justify-between p-6 lg:px-12 bg-white/50 backdrop-blur-md sticky top-0 z-30 border-b border-gray-100">
+    <div class="flex items-center gap-4">
+      <a routerLink="/supplier/dashboard"
+        class="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center text-primary-dark hover:text-primary-green hover:shadow-md transition-all">
+        <i class="bi bi-arrow-right text-lg"></i>
+      </a>
+      <div>
+        <h1 class="text-xl font-black text-primary-dark">تفاصيل الشحنة</h1>
+        <p class="text-xs text-gray-500 font-bold uppercase tracking-widest">Shipment Management</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loader -->
+  <div *ngIf="isLoading" class="flex flex-col items-center justify-center py-32">
+    <div class="w-16 h-16 border-4 border-primary-green border-t-transparent rounded-full animate-spin"></div>
+    <p class="mt-6 text-gray-500 font-bold">جاري جلب تفاصيل الشحنة...</p>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!isLoading && shipment" class="max-w-7xl mx-auto px-6 lg:px-12 mt-8 space-y-8">
+
+    <!-- Header Card with tier-based styling -->
+    <div class="rounded-[2.5rem] p-8 text-white relative overflow-hidden" [ngClass]="{
+        'bg-gradient-to-br from-amber-600 via-red-600 to-orange-600': shipment.supplierTier === 'platinum',
+        'bg-gradient-to-br from-purple-600 via-indigo-600 to-blue-600': shipment.supplierTier === 'plus',
+        'bg-primary-dark': shipment.supplierTier === 'prime' || !shipment.supplierTier
+      }">
+
+      <!-- Tier Badge -->
+      <div *ngIf="shipment.supplierTier === 'platinum'" class="absolute top-4 left-4 z-10">
+        <div
+          class="bg-white text-amber-600 text-xs font-black px-4 py-2 rounded-full shadow-lg animate-pulse flex items-center gap-2">
+          <i class="bi bi-lightning-charge-fill"></i>
+          بلاتينيوم - طلب عاجل
+        </div>
+      </div>
+      <div *ngIf="shipment.supplierTier === 'plus'" class="absolute top-4 left-4 z-10">
+        <div
+          class="bg-white text-purple-600 text-xs font-black px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
+          <i class="bi bi-person-check-fill"></i>
+          بلس - تعيين مباشر
+        </div>
+      </div>
+
+      <div class="flex flex-col lg:flex-row justify-between gap-8">
+
+        <div>
+          <h2 class="text-4xl font-black mb-2">#{{ shipment.id }}</h2>
+          <div class="flex items-center gap-3">
+            <span class="px-5 py-1.5 rounded-full text-sm font-black bg-white/20">
+              {{ getStatusText(shipment.packages[0]?.status || 'pending') }}
+            </span>
+            <span *ngIf="shipment.priority === 'urgent'"
+              class="px-4 py-1.5 rounded-full text-sm font-black bg-red-500 text-white animate-pulse flex items-center gap-1">
+              <i class="bi bi-lightning-charge-fill"></i>
+              عاجل
+            </span>
+          </div>
+          <p class="mt-4 text-white/70 font-bold">
+            تم الإنشاء في {{ formatDate(shipment.createdAt) }}
+          </p>
+        </div>
+
+        <div class="flex gap-4">
+          <div class="px-6 py-4 bg-white/15 rounded-xl text-center">
+            <p class="text-xs text-white/50 font-black">COD</p>
+            <p class="text-2xl font-black" [ngClass]="{
+                'text-amber-200': shipment.supplierTier === 'platinum',
+                'text-purple-200': shipment.supplierTier === 'plus',
+                'text-accent-gold': shipment.supplierTier === 'prime' || !shipment.supplierTier
+              }">
+              {{ shipment.packages[0]?.shipmentCost || 0 }} ج.م
+            </p>
+          </div>
+          <div class="px-6 py-4 bg-white/15 rounded-xl text-center">
+            <p class="text-xs text-white/50 font-black">الوزن</p>
+            <p class="text-2xl font-black text-blue-300">
+              {{ shipment.packages[0]?.weight || 0 }} كجم
+            </p>
+          </div>
+        </div>
+
+        <!-- Track Button -->
+        <div class="mt-6 flex gap-3">
+          <a [routerLink]="['/supplier/track']" [queryParams]="{id: shipment.id}"
+            class="flex-1 py-3 font-black rounded-xl text-center shadow-lg transition-all flex items-center justify-center gap-2"
+            [ngClass]="{
+              'bg-white text-amber-600 hover:bg-amber-100': shipment.supplierTier === 'platinum',
+              'bg-white text-purple-600 hover:bg-purple-100': shipment.supplierTier === 'plus',
+              'bg-primary-green text-white hover:bg-secondary-teal': shipment.supplierTier === 'prime' || !shipment.supplierTier
+            }">
+            <i class="bi bi-geo-alt"></i>
+            تتبع الشحنة
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Route -->
+    <div class="bg-white rounded-[2rem] p-8 border">
+      <h3 class="text-xl font-black mb-6">مسار الشحنة</h3>
+
+      <div class="space-y-6">
+        <div>
+          <p class="text-xs font-black text-primary-green">نقطة الاستلام</p>
+          <p class="font-black">{{ shipment.source }}</p>
+          <p *ngIf="shipment.pickupLat && shipment.pickupLng" class="text-xs text-gray-500">
+            {{ shipment.pickupLat }}, {{ shipment.pickupLng }}
+          </p>
+        </div>
+
+        <div>
+          <p class="text-xs font-black text-blue-600">جهة الوصول</p>
+          <p class="font-black">
+            {{ shipment.packages[0]?.destination || '-' }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Package Details -->
+    <div class="bg-white rounded-[2rem] p-8 border">
+      <h3 class="text-xl font-black mb-6">معلومات المحتويات</h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <p class="text-xs text-gray-400 font-black">الوصف</p>
+          <p class="font-black">{{ shipment.packages[0]?.description || '-' }}</p>
+        </div>
+
+        <div>
+          <p class="text-xs text-gray-400 font-black">الفئة / الأولوية</p>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="px-3 py-1 rounded-full text-xs font-black" [ngClass]="{
+                'bg-gradient-to-r from-amber-500 to-red-500 text-white': shipment.supplierTier === 'platinum',
+                'bg-gradient-to-r from-purple-500 to-indigo-500 text-white': shipment.supplierTier === 'plus',
+                'bg-gray-200 text-gray-600': shipment.supplierTier === 'prime' || !shipment.supplierTier
+              }">
+              {{ shipment.supplierTier === 'platinum' ? 'بلاتينيوم ⚡' : shipment.supplierTier === 'plus' ? 'بلس 🌟' :
+              'برايم' }}
+            </span>
+            <span *ngIf="shipment.priority === 'urgent'"
+              class="px-3 py-1 rounded-full text-xs font-black bg-red-500 text-white flex items-center gap-1">
+              <i class="bi bi-lightning-charge-fill"></i>
+              عاجل
+            </span>
+            <span *ngIf="shipment.priority !== 'urgent'"
+              class="px-3 py-1 rounded-full text-xs font-black bg-blue-100 text-blue-600">
+              عادي
+            </span>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-xs text-gray-400 font-black">الأبعاد</p>
+          <p class="font-black">{{ shipment.packages[0]?.dimensions || 'غير محددة' }}</p>
+        </div>
+
+        <div>
+          <p class="text-xs text-gray-400 font-black">تاريخ متوقع</p>
+          <p class="font-black">
+            {{ formatDate(shipment.packages[0]?.expireDate || shipment.createdAt) }}
+          </p>
+        </div>
+
+        <div>
+          <p class="text-xs text-gray-400 font-black">قابلة للكسر</p>
+          <p class="font-black text-gray-400">لا</p>
+        </div>
+
+        <div>
+          <p class="text-xs text-gray-400 font-black">تتطلب توقيع</p>
+          <p class="font-black text-gray-400">لا</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customer -->
+    <div class="bg-white rounded-[2rem] p-8 border">
+      <h3 class="text-xl font-black mb-6">بيانات العميل</h3>
+
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs text-gray-400 font-black">الاسم</p>
+          <p class="font-black">
+            {{ shipment.packages[0]?.receiverName || 'عميل' }}
+          </p>
+        </div>
+
+        <div>
+          <p class="text-xs text-gray-400 font-black">رقم الهاتف</p>
+          <p class="font-black">
+            {{ shipment.packages[0]?.receiverPhone || 'غير متوفر' }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Financial Summary with Tier Pricing -->
+    <div class="bg-white rounded-[2rem] p-8 border" [ngClass]="{
+        'border-amber-200 bg-gradient-to-br from-amber-50/50 to-orange-50/50': shipment.supplierTier === 'platinum',
+        'border-purple-200 bg-gradient-to-br from-purple-50/50 to-indigo-50/50': shipment.supplierTier === 'plus'
+      }">
+      <h3 class="text-xl font-black mb-6 flex items-center gap-2">
+        <i class="bi bi-cash-stack"></i>
+        الملخص المالي
+        <!-- Tier Badge -->
+        <span *ngIf="shipment.supplierTier === 'platinum'"
+          class="px-3 py-1 text-xs font-black rounded-full bg-gradient-to-r from-amber-500 to-red-500 text-white">
+          بلاتينيوم 🔥
+        </span>
+        <span *ngIf="shipment.supplierTier === 'plus'"
+          class="px-3 py-1 text-xs font-black rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 text-white">
+          بلس ⚡
+        </span>
+      </h3>
+
+      <div class="space-y-4">
+        <!-- COD Amount -->
+        <div class="flex justify-between items-center py-3 border-b border-gray-100">
+          <span class="text-gray-600 font-semibold">قيمة الشحنة (COD)</span>
+          <span class="font-black text-gray-800">
+            {{ shipment.packages[0]?.shipmentCost || 0 }} ج.م
+          </span>
+        </div>
+
+        <!-- Base Delivery Fee -->
+        <div class="flex justify-between items-center py-3 border-b border-gray-100">
+          <span class="text-gray-600 font-semibold">رسوم التوصيل الأساسية</span>
+          <span class="font-black text-gray-800">
+            {{ shipment.packages[0]?.deliveryFee || 0 }} ج.م
+          </span>
+        </div>
+
+        <!-- Tier Fee (only show if applicable) -->
+        <div *ngIf="shipment.supplierTier !== 'prime' && shipment.supplierTier"
+          class="flex justify-between items-center py-3 border-b-2" [ngClass]="{
+            'border-amber-200': shipment.supplierTier === 'platinum',
+            'border-purple-200': shipment.supplierTier === 'plus'
+          }">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold" [ngClass]="{
+                'text-amber-700': shipment.supplierTier === 'platinum',
+                'text-purple-700': shipment.supplierTier === 'plus'
+              }">
+              {{ shipment.supplierTier === 'platinum' ? 'رسوم الطلب العاجل (بلاتينيوم)' : 'رسوم التعيين المباشر (بلس)'
+              }}
+            </span>
+            <i class="bi" [ngClass]="{
+                'bi-lightning-charge-fill text-amber-500': shipment.supplierTier === 'platinum',
+                'bi-person-check-fill text-purple-500': shipment.supplierTier === 'plus'
+              }"></i>
+          </div>
+          <span class="font-black px-3 py-1 rounded-lg" [ngClass]="{
+              'bg-amber-100 text-amber-700': shipment.supplierTier === 'platinum',
+              'bg-purple-100 text-purple-700': shipment.supplierTier === 'plus'
+            }">
+            {{ shipment.supplierTier === 'platinum' ? '+35' : '+25' }} ج.م
+          </span>
+        </div>
+
+        <!-- Total -->
+        <div class="flex justify-between items-center pt-4">
+          <span class="text-lg font-black">الإجمالي</span>
+          <span class="text-2xl font-black" [ngClass]="{
+              'text-amber-600': shipment.supplierTier === 'platinum',
+              'text-purple-600': shipment.supplierTier === 'plus',
+              'text-accent-gold': shipment.supplierTier === 'prime' || !shipment.supplierTier
+            }">
+            {{ (shipment.packages[0]?.shipmentCost || 0) + (shipment.packages[0]?.deliveryFee || 0) +
+            (shipment.supplierTier === 'platinum' ? 35 : shipment.supplierTier === 'plus' ? 25 : 0) }} ج.م
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete -->
+    <div class="bg-red-50 border border-red-200 rounded-[2rem] p-8 text-center">
+      <p class="text-sm font-bold text-red-600 mb-4">
+        هل ترغب في إزالة هذه الشحنة نهائياً؟
+      </p>
+      <button (click)="deleteShipment()"
+        class="w-full py-3 bg-red-600 text-white font-black rounded-xl hover:bg-red-700">
+        حذف الشحنة
+      </button>
+    </div>
+
+  </div>
+</div>
